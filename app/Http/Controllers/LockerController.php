@@ -98,14 +98,22 @@ class LockerController extends Controller
 
     public function staffCreate(Request $request): View
     {
-        return view('staff.lockers', ['staff' => $request->user()->staff, 'requests' => $request->user()->staff->lockerRequests()->latest()->get()]);
+        $staff = $request->user()->staff;
+
+        return view('staff.lockers', [
+            'staff' => $staff,
+            'requests' => $staff->lockerRequests()->latest()->get(),
+            'currentApprovalId' => $staff->lockerRequests()
+                ->where('status', LockerRequest::STATUS_APPROVED)
+                ->orderByDesc('reviewed_at')->orderByDesc('id')->value('id'),
+        ]);
     }
 
     public function staffStore(Request $request, AuditService $audit): RedirectResponse
     {
         $staff = $request->user()->staff;
         if ($staff->lockerRequests()->where('status', LockerRequest::STATUS_PENDING)->exists()) return back()->withErrors(['locker' => 'You already have a locker application awaiting review.']);
-        $validated = $request->validate(['preferred_locker_number' => ['nullable', 'string', 'max:100'], 'notes' => ['nullable', 'string', 'max:500']]);
+        $validated = $request->validate(['notes' => ['nullable', 'string', 'max:500']]);
         $lockerRequest = $staff->lockerRequests()->create($validated + ['status' => LockerRequest::STATUS_PENDING]);
         $audit->log('locker_requested', $staff, [], ['locker_request_id' => $lockerRequest->id], $request);
         return back()->with('success', 'Your locker application has been submitted for approval.');

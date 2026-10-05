@@ -139,7 +139,9 @@ class WelfareWorkflowTest extends TestCase
 
         $lockerRequest = \App\Models\LockerRequest::query()->where('staff_id', $staff->id)->firstOrFail();
         $this->assertSame('pending', $lockerRequest->status);
-        $this->actingAs($admin)->get(route('admin.lockers.index'))->assertOk()->assertSee('Locker Applicant')->assertSee('L-24');
+        $this->assertNull($lockerRequest->preferred_locker_number);
+        $this->actingAs($staff->user)->get(route('staff.lockers.create'))->assertOk()->assertDontSee('Preferred Locker Number');
+        $this->actingAs($admin)->get(route('admin.lockers.index'))->assertOk()->assertSee('Locker Applicant');
 
         $this->actingAs($admin)->post(route('admin.lockers.approve', $lockerRequest), [
             'locker_number' => 'L-24',
