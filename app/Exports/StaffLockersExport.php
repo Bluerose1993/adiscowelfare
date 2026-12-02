@@ -42,7 +42,7 @@ class StaffLockersExport extends DefaultValueBinder implements FromQuery, WithHe
         ];
     }
 
-    public function bindValue(Cell $cell, $value)
+    public function bindValue(Cell $cell, mixed $value): bool
     {
         if (in_array($cell->getColumn(), ['A', 'D'], true)) {
             $cell->setValueExplicit((string) ($value ?? ''), DataType::TYPE_STRING);
