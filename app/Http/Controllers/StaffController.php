@@ -63,6 +63,11 @@ class StaffController extends Controller
     {
         $this->authorize('viewAny', Staff::class);
 
+        if (! class_exists(Dompdf::class)) {
+            report(new \RuntimeException('Staff PDF export requires the production Composer dependencies.'));
+            abort(503);
+        }
+
         $staff = (new StaffListExport())->query()->get();
         $pdf = new Dompdf();
         $pdf->setPaper('A4');

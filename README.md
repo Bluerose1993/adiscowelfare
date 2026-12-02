@@ -4,7 +4,7 @@ Local Laravel application for managing staff welfare dues, welfare benefits, and
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.5 or newer within the PHP 8 series
 - Composer
 - MySQL 8 or MariaDB
 - Node.js 18+ and npm
@@ -137,7 +137,11 @@ Also back up `storage/app` because uploaded support documents are stored there.
 
 ## Production Notes
 
+- Configure the web server and command-line runtime to use PHP 8.5 before installing dependencies.
+
 - Set `APP_ENV=production` and `APP_DEBUG=false`.
+- Deploy both Composer manifests with the application. From the application root on the server, run `composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction` to install the locked production dependencies, including Dompdf, and then run `php artisan config:cache` to replace any stale cached debug configuration.
+- Keep `display_errors=Off` and `log_errors=On` in production PHP so that failures before Laravel starts are logged privately. Point the web server document root at `public/`.
 - Use HTTPS and secure session cookie settings.
 - Change the default admin password.
 - Create named administrator accounts instead of sharing one admin login.
