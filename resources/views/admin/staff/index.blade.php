@@ -1,6 +1,8 @@
 @extends('layouts.app', ['title' => 'All Staff'])
 
 @section('actions')
+<a href="{{ route('admin.staff.download') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-excel"></i> Download Excel</a>
+<a href="{{ route('admin.staff.download-pdf') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-pdf"></i> Download PDF</a>
 <a href="{{ route('admin.staff.create') }}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Add Staff</a>
 @endsection
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\StaffListExport;
 use App\Http\Requests\StoreStaffRequest;
 use App\Models\AuditLog;
 use App\Models\Benefit;
@@ -13,14 +14,18 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\DuesCalculationService;
+use Dompdf\Dompdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Spatie\Permission\Models\Permission;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class StaffController extends Controller
 {
@@ -44,6 +49,30 @@ class StaffController extends Controller
         return view('admin.staff.index', [
             'staff' => $staff,
             'pendingDeletionRequests' => StaffDeletionRequest::query()->where('status', 'pending')->with(['staff', 'requester'])->latest()->get(),
+        ]);
+    }
+
+    public function download(): BinaryFileResponse
+    {
+        $this->authorize('viewAny', Staff::class);
+
+        return Excel::download(new StaffListExport(), 'staff-list.xlsx');
+    }
+
+    public function downloadPdf(): Response
+    {
+        $this->authorize('viewAny', Staff::class);
+
+        $staff = (new StaffListExport())->query()->get();
+        $pdf = new Dompdf();
+        $pdf->setPaper('A4');
+        $pdf->loadHtml(view('admin.staff.pdf', compact('staff'))->render(), 'UTF-8');
+        $pdf->render();
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="staff-list.pdf"',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 

@@ -54,6 +54,8 @@ Route::middleware(['auth', 'role:Administrator', 'admin.module'])->prefix('admin
     Route::post('administrators/{administrator}/reset-password', [AdminUserController::class, 'resetPassword'])->name('administrators.reset-password');
     Route::post('administrators/{administrator}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('administrators.toggle-status');
 
+    Route::get('staff/download', [StaffController::class, 'download'])->name('staff.download');
+    Route::get('staff/download-pdf', [StaffController::class, 'downloadPdf'])->name('staff.download-pdf');
     Route::resource('staff', StaffController::class)->except(['destroy']);
     Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
     Route::post('staff/{staff}/create-account', [StaffController::class, 'createAccount'])->name('staff.create-account');
